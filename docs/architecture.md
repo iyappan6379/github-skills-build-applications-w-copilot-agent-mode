@@ -30,20 +30,20 @@ OctoFit Tracker is a three-tier application for a school fitness program. The st
 
 Record your plan here before editing code.
 
-- Presentation tier decision:
-- Logic tier decision:
-- Data tier decision:
-- Activity tracking approach:
-- Team management approach:
-- Leaderboard approach:
-- Workout suggestions approach:
+- Presentation tier decision: Keep routes and component presentation in React; use `src/api/client.ts` for relative `/api` requests and render explicit loading, empty, success, and accessible error states.
+- Logic tier decision: Put HTTP parsing and status handling in Express routes and domain calculations in explicit service functions, leaving Mongoose validation to the models.
+- Data tier decision: Define required Mongoose schemas for users, teams, activities, and workouts, then seed stable demo data with upserts without clearing unrelated records.
+- Activity tracking approach: Validate Mongoose IDs and existing references in the service, reject malformed or missing references with 4xx, compute points and set `occurredAt`, and expose list/create endpoints.
+- Team management approach: Validate a required team name and mascot, default members to an empty array, and create/list teams while preserving member IDs.
+- Leaderboard approach: Aggregate activity points by team in the service, sort descending, and assign a 1-based rank to each team entry.
+- Workout suggestions approach: Resolve the seeded user by email, match suggestions to their goal or recent activity type, and include an explanatory reason or return 404 for an unknown email.
 
 ## Test plan
 
 Record the commands you run and what each failure means.
 
-- Data-tier command: `npm run test:data --prefix octofit-tracker/backend`
-- API command: `npm run test:api --prefix octofit-tracker/backend`
-- Frontend command: `npm test --prefix octofit-tracker/frontend`
-- Backend build command: `npm run build --prefix octofit-tracker/backend`
-- Frontend build command: `npm run build --prefix octofit-tracker/frontend`
+- Data-tier command: `npm run test:data --prefix octofit-tracker/backend` — Currently 4 of 5 tests fail because required Mongoose fields and seed behavior are incomplete; 1 seed/sentinel test passes.
+- API command: `npm run test:api --prefix octofit-tracker/backend` — Currently all 4 API contract tests fail because activities, teams, leaderboard, and workout suggestion behavior are not implemented.
+- Frontend command: `npm test --prefix octofit-tracker/frontend` — Currently all 15 presentation contract tests fail because the starter UI does not yet meet the loading, data, empty, error, and API-client behavior.
+- Backend build command: `npm run build --prefix octofit-tracker/backend` — Run after the data and API tiers to catch TypeScript errors without implementing later tiers.
+- Frontend build command: `npm run build --prefix octofit-tracker/frontend` — Run after the presentation tier to catch TypeScript and Vite build regressions.
